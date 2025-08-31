@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnoBioApp - Biodiversidade do Maranhão</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c20 0%, #2a6144 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #a3f7bf;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e0f7e9;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-panel {
+            grid-column: 1 / 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        
+        .score, .region, .lives {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .score span, .region span {
+            color: #a3f7bf;
+            margin-left: 10px;
+        }
+        
+        .lives span {
+            color: #ff7a7a;
+            margin-left: 5px;
+        }
+        
+        .quiz-panel {
+            grid-column: 1 / 3;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #a3f7bf;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        
+        .quiz-question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #a3f7bf;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            background: rgba(163, 247, 191, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background: rgba(163, 247, 191, 0.5);
+            box-shadow: 0 0 10px rgba(163, 247, 191, 0.5);
+        }
+        
+        .option.correct {
+            background: rgba(76, 175, 80, 0.5);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+        
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.5);
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: #2a6144;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: #38a86a;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .feedback {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            min-height: 30px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .correct {
+            color: #a3f7bf;
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .incorrect {
+            color: #ff7a7a;
+            background: rgba(244, 67, 54, 0.2);
+        }
+        
+        .region-info {
+            padding: 15px;
+            line-height: 1.6;
+        }
+        
+        .region-info h3 {
+            color: #a3f7bf;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .region-image {
+            width: 100%;
+            height: 150px;
+            background-color: #2a6144;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .region-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .region-image-placeholder {
+            font-size: 4rem;
+            opacity: 0.7;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #a3f7bf;
+        }
+        
+        .game-over, .game-win {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .game-over-content, .game-win-content {
+            background: #1e3c20;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .game-over h2, .game-win h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff7a7a;
+        }
+        
+        .game-win h2 {
+            color: #a3f7bf;
+        }
+        
+        .institutions {
+            grid-column: 1 / 3;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .institution-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+        
+        .institution-link:hover {
+            transform: translateY(-5px);
+            color: #a3f7bf;
+        }
+        
+        .institution-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .panel {
+                grid-column: 1 / 2;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-panel {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .institutions {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-leaf"></i> EtnoBioApp</h1>
+            <p class="subtitle">Biodiversidade de Caxias, Coelho Neto e Duque Bacelar - MA</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="panel info-panel">
+                <div class="score"><i class="fas fa-star"></i> Pontuação: <span id="score">0</span></div>
+                <div class="region"><i class="fas fa-map-marker-alt"></i> Região: <span id="current-region">Não selecionada</span></div>
+                <div class="lives"><i class="fas fa-heart"></i> Vidas: <span id="lives">3</span></div>
+            </div>
+            
+            <div class="panel">
+                <div class="region-image">
+                    <div class="region-image-placeholder">🌿</div>
+                </div>
+                <div class="region-info">
+                    <h3>Fauna e Flora Regional</h3>
+                    <p>Descubra a rica biodiversidade das cidades de Caxias, Coelho Neto e Duque Bacelar no Maranhão.</p>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="region-image">
+                    <div class="region-image-placeholder">🐆</div>
+                </div>
+                <div class="region-info">
+                    <h3>Espécies Ameaçadas</h3>
+                    <p>Conheça as espécies da região que estão em risco e como podemos protegê-las.</p>
+                </div>
+            </div>
+            
+            <div class="panel quiz-panel">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="timer" id="timer">30</div>
+                
+                <div class="quiz-question" id="question">Qual planta típica da região de Caxias é conhecida por suas propriedades medicinais?</div>
+                
+                <div class="quiz-options">
+                    <div class="option" data-option="1">Buriti</div>
+                    <div class="option" data-option="2">Babaçu</div>
+                    <div class="option" data-option="3">Aroeira</div>
+                    <div class="option" data-option="4">Jatobá</div>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="controls">
+                    <button id="submit-btn"><i class="fas fa-paper-plane"></i> Responder</button>
+                    <button id="next-btn"><i class="fas fa-arrow-right"></i> Próxima Pergunta</button>
+                </div>
+            </div>
+            
+            <div class="institutions">
+                <a href="https://www.gov.br/ibama" class="institution-link" target="_blank">
+                    <div class="institution-icon">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <span>IBAMA</span>
+                </a>
+                
+                <a href="https://www.icmbio.gov.br" class="institution-link" target="_blank">
+                    <div class="institution-icon">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <span>ICMBio</span>
+                </a>
+                
+                <a href="https://www.gov.br/mma" class="institution-link" target="_blank">
+                    <div class="institution-icon">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <span>MMA</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over">
+        <div class="game-over-content">
+            <h2>Game Over</h2>
+            <p>Suas vidas acabaram! Tente novamente.</p>
+            <p>Sua pontuação final: <span id="final-score">0</span></p>
+            <button id="restart-btn"><i class="fas fa-redo"></i> Jogar Novamente</button>
+        </div>
+    </div>
+    
+    <div class="game-win">
+        <div class="game-win-content">
+            <h2>Parabéns!</h2>
+            <p>Você completou todos os quizzes!</p>
+            <p>Sua pontuação final: <span id="win-score">0</span></p>
+            <button id="play-again-btn"><i class="fas fa-redo"></i> Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Definição do objeto do Jogo
+        class EtnoBioApp {
+            constructor() {
+                this.regions = ['Caxias', 'Coelho Neto', 'Duque Bacelar'];
+                this.currentRegion = '';
+                this.quizzes = [];
+                this.score = 0;
+                this.currentQuiz = 0;
+                this.selectedOption = null;
+                this.lives = 3;
+                this.timer = 30;
+                this.timerInterval = null;
+            }
+
+            // Inicializa o jogo
+            initGame() {
+                this.score = 0;
+                this.currentQuiz = 0;
+                this.lives = 3;
+                this.selectRegion();
+                this.updateUI();
+                this.startTimer();
+                
+                document.querySelector('.game-over').style.display = 'none';
+                document.querySelector('.game-win').style.display = 'none';
+            }
+
+            // Seleciona uma região aleatória para o jogador explorar
+            selectRegion() {
+                this.currentRegion = this.regions[Math.floor(Math.random() * this.regions.length)];
+            }
+
+            // Adiciona quizzes à lista de quizzes do jogo
+            addQuiz(question, options, correctAnswer, region = '') {
+                this.quizzes.push({
+                    question: question,
+                    options: options,
+                    correctAnswer: correctAnswer,
+                    region: region
+                });
+            }
+
+            // Executa um quiz e verifica a resposta do jogador
+            takeQuiz() {
+                if (this.selectedOption === null) {
+                    this.showFeedback("Por favor, selecione uma opção!", "incorrect");
+                    return;
+                }
+                
+                clearInterval(this.timerInterval);
+                
+                let quiz = this.quizzes[this.currentQuiz];
+                let playerChoice = parseInt(this.selectedOption) - 1;
+                
+                // Marcar visualmente a resposta correta e a incorreta
+                let options = document.querySelectorAll('.option');
+                let correctIndex = quiz.options.findIndex(opt => opt === quiz.correctAnswer);
+                
+                options[correctIndex].classList.add('correct');
+                
+                if (quiz.options[playerChoice] === quiz.correctAnswer) {
+                    this.showFeedback("Resposta correta! +10 pontos", "correct");
+                    this.score += 10;
+                } else {
+                    options[playerChoice].classList.add('incorrect');
+                    this.showFeedback(`Resposta incorreta. A correta é: ${quiz.correctAnswer}`, "incorrect");
+                    this.lives--;
+                    
+                    if (this.lives <= 0) {
+                        this.gameOver();
+                        return;
+                    }
+                }
+                
+                this.updateUI();
+                document.getElementById('submit-btn').disabled = true;
+            }
+
+            // Prepara o próximo quiz
+            nextQuiz() {
+                this.currentQuiz++;
+                
+                if (this.currentQuiz >= this.quizzes.length) {
+                    this.gameWin();
+                    return;
+                }
+                
+                this.selectedOption = null;
+                this.clearFeedback();
+                this.clearSelection();
+                this.selectRegion();
+                this.updateUI();
+                document.getElementById('submit-btn').disabled = false;
+                
+                // Reiniciar o timer
+                clearInterval(this.timerInterval);
+                this.timer = 30;
+                this.startTimer();
+            }
+
+            // Inicia o timer para a pergunta atual
+            startTimer() {
+                this.timer = 30;
+                document.getElementById('timer').textContent = this.timer;
+                
+                this.timerInterval = setInterval(() => {
+                    this.timer--;
+                    document.getElementById('timer').textContent = this.timer;
+                    
+                    if (this.timer <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.showFeedback("Tempo esgotado!", "incorrect");
+                        this.lives--;
+                        
+                        if (this.lives <= 0) {
+                            this.gameOver();
+                        } else {
+                            document.getElementById('submit-btn').disabled = true;
+                        }
+                    }
+                }, 1000);
+            }
+
+            // Atualiza a interface do usuário
+            updateUI() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('lives').textContent = this.lives;
+                document.getElementById('current-region').textContent = this.currentRegion;
+                
+                // Atualizar barra de progresso
+                let progress = ((this.currentQuiz + 1) / this.quizzes.length) * 100;
+                document.getElementById('progress').style.width = `${progress}%`;
+                
+                if (this.quizzes.length > 0) {
+                    let quiz = this.quizzes[this.currentQuiz];
+                    document.getElementById('question').textContent = quiz.question;
+                    
+                    let options = document.querySelectorAll('.option');
+                    for (let i = 0; i < options.length; i++) {
+                        if (i < quiz.options.length) {
+                            options[i].textContent = quiz.options[i];
+                            options[i].style.display = 'block';
+                            options[i].classList.remove('correct', 'incorrect', 'selected');
+                        } else {
+                            options[i].style.display = 'none';
+                        }
+                    }
+                }
+            }
+
+            // Mostra feedback para o usuário
+            showFeedback(message, type) {
+                const feedbackEl = document.getElementById('feedback');
+                feedbackEl.textContent = message;
+                feedbackEl.className = 'feedback ' + type;
+            }
+
+            // Limpa o feedback
+            clearFeedback() {
+                const feedbackEl = document.getElementById('feedback');
+                feedbackEl.textContent = '';
+                feedbackEl.className = 'feedback';
+            }
+
+            // Limpa a seleção de opções
+            clearSelection() {
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+            }
+
+            // Game over
+            gameOver() {
+                document.querySelector('.game-over').style.display = 'flex';
+                document.getElementById('final-score').textContent = this.score;
+            }
+
+            // Vitória
+            gameWin() {
+                document.querySelector('.game-win').style.display = 'flex';
+                document.getElementById('win-score').textContent = this.score;
+            }
+        }
+
+        // Instancia o jogo EtnoBioApp
+        let game = new EtnoBioApp();
+
+        // Adiciona quizzes sobre biodiversidade de Caxias, Coelho Neto e Duque Bacelar
+        // Caxias
+        game.addQuiz(
+            "Qual planta típica da região de Caxias é conhecida por suas propriedades medicinais?",
+            ["Buriti", "Babaçu", "Aroeira", "Jatobá"],
+            "Aroeira",
+            "Caxias"
+        );
+
+        game.addQuiz(
+            "Qual animal da fauna local é símbolo da resistência do cerrado maranhense em Caxias?",
+            ["Tamanduá-bandeira", "Tatu-bola", "Veado-campeiro", "Jaguatirica"],
+            "Tamanduá-bandeira",
+            "Caxias"
+        );
+
+        game.addQuiz(
+            "Qual espécie de palmeira é amplamente explorada para extração de óleo em Caxias?",
+            ["Babaçu", "Buriti", "Carnaúba", "Açaí"],
+            "Babaçu",
+            "Caxias"
+        );
+
+        // Coelho Neto
+        game.addQuiz(
+            "Em Coelho Neto, qual planta é utilizada na fabricação de artesanato e utensílios?",
+            ["Cipó-titica", "Bambu", "Buriti", "Carnaúba"],
+            "Buriti",
+            "Coelho Neto"
+        );
+
+        game.addQuiz(
+            "Qual espécie de ave é comum na região de Coelho Neto e conhecida por seu canto característico?",
+            ["Sabiá-laranjeira", "Jaçanã", "Garça-branca", "Gavião-carijó"],
+            "Sabiá-laranjeira",
+            "Coelho Neto"
+        );
+
+        game.addQuiz(
+            "Qual peixe típico dos rios da região de Coelho Neto é muito apreciado na culinária local?",
+            ["Tucunaré", "Pirarucu", "Curimatá", "Pacu"],
+            "Curimatá",
+            "Coelho Neto"
+        );
+
+        // Duque Bacelar
+        game.addQuiz(
+            "Em Duque Bacelar, qual planta é utilizada na produção de mel silvestre?",
+            ["Angico", "Aroeira", "Caju", "Murici"],
+            "Angico",
+            "Duque Bacelar"
+        );
+
+        game.addQuiz(
+            "Qual animal ameaçado de extinção pode ser encontrado nas áreas de preservação de Duque Bacelar?",
+            ["Preguiça-de-coleira", "Arara-azul", "Mico-leão-dourado", "Lobo-guará"],
+            "Preguiça-de-coleira",
+            "Duque Bacelar"
+        );
+
+        game.addQuiz(
+            "Qual espécie vegetal de Duque Bacelar é conhecida por sua madeira resistente?",
+            ["Ipê", "Maçaranduba", "Cedro", "Jatobá"],
+            "Jatobá",
+            "Duque Bacelar"
+        );
+
+        game.addQuiz(
+            "Qual réptil típico da região de Duque Bacelar é importante para o equilíbrio ecológico?",
+            ["Jabuti", "Teiú", "Jacaré", "Camaleão"],
+            "Teiú",
+            "Duque Bacelar"
+        );
+
+        // Inicializa a interface
+        game.initGame();
+
+        // Adiciona event listeners
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                if (document.getElementById('submit-btn').disabled) return;
+                
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                game.selectedOption = this.getAttribute('data-option');
+            });
+        });
+
+        document.getElementById('submit-btn').addEventListener('click', function() {
+            game.takeQuiz();
+        });
+
+        document.getElementById('next-btn').addEventListener('click', function() {
+            game.nextQuiz();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', function() {
+            game.initGame();
+        });
+
+        document.getElementById('play-again-btn').addEventListener('click', function() {
+            game.initGame();
+        });
+    </script>
+</body>
+</html>
